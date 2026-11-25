@@ -1,5 +1,5 @@
 // Rope Cup — service worker (hors ligne + mises à jour)
-const VERSION = 'ropecup-v1';
+const VERSION = 'ropecup-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 

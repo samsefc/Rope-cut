@@ -616,8 +616,8 @@ const endSwipe=()=>{swiping=false};cv.addEventListener('pointerup',endSwipe);cv.
 function hideTip(){introT=Math.min(introT,0)}
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=60+Math.random()*160;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:.7+Math.random()*.4,c})}}
 function loop(now){if(!running)return;let dt=Math.min(.05,(now-last)/1000);last=now;
- if(S){const b0=S.ball,c0=S.cup;if(S.status==='play'&&!slowDone&&!demo&&Math.abs(b0.x-c0.x)<80&&b0.y>c0.y-150&&b0.y<c0.y-20&&b0.y-b0.py>0){slowDone=true;slowT=.75;SFX.ooh()}
-  if(slowT>0)slowT-=dt;TS=slowT>0&&S.status==='play'?.38:1;
+ if(S){const b0=S.ball,c0=S.cup;if(S.status==='play'&&!slowDone&&!demo&&Math.abs(b0.x-c0.x)<80&&b0.y>c0.y-150&&b0.y<c0.y-20&&b0.y-b0.py>0){slowDone=true;slowT=.4;SFX.ooh()}
+  if(slowT>0)slowT-=dt;TS=slowT>0&&S.status==='play'?.6:1;
   acc+=dt*TS;let n=0;while(acc>=DT&&n<12){if(demo)demoStep();step(S);acc-=DT;n++}
   {const v=Math.hypot(S.ball.x-S.ball.px,S.ball.y-S.ball.py)/DT;const tid=item('trail').id,thr=tid==='none'?520:150,mx=tid==='none'?7:12;if(S.status==='play'&&v>thr){ghosts.push({x:S.ball.x,y:S.ball.y});if(ghosts.length>mx)ghosts.shift()}else if(ghosts.length)ghosts.shift()}
   sq=Math.max(0,sq-dt*5);shakeA=Math.max(0,shakeA-dt*28);flashA=Math.max(0,flashA-dt*2);rings.forEach(r=>r.t+=dt);rings=rings.filter(r=>r.t<.5);
@@ -691,7 +691,10 @@ function pitchBase(T){if(PCACHE.has(T))return PCACHE.get(T);const K=2,c=document
  for(const fx of [14,W-14]){x.fillStyle='#2a2f36';x.fillRect(fx-1.5,-4,3,26);x.fillStyle='#d9dee3';x.fillRect(fx-9,-2,18,9);x.fillStyle='#fff6d0';for(let a=0;a<3;a++)for(let b=0;b<2;b++)x.fillRect(fx-7+a*5,0+b*4,3,2.5)}
  // vignette
  const v=x.createRadialGradient(W/2,H*.55,H*.25,W/2,H*.55,H*.8);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.28)');x.fillStyle=v;x.fillRect(0,0,W,H);
+ for(const [fx,a] of [[14,T.light],[W-14,T.light*.88]]){const lg=x.createRadialGradient(fx,0,6,fx,0,320);lg.addColorStop(0,`rgba(255,240,190,${a})`);lg.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=lg;x.fillRect(0,0,W,H)}
  PCACHE.set(T,c);return c}
+const FLOOD=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,2,64,64,64);g.addColorStop(0,'rgba(255,240,190,1)');g.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return c})();
+const SGLOW=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,215,90,.5)');g.addColorStop(1,'rgba(255,215,90,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c})();
 const SKIN=['#f1c27d','#c68642','#8d5524','#ffdbac','#e0ac69'];
 function pitch(t){const T=theme();
  ctx.drawImage(pitchBase(T),0,0,W,H);
@@ -703,7 +706,7 @@ function pitch(t){const T=theme();
   if(cheer>0||((i*7)%23===0&&Math.sin(t*2+p.p)>.7)){ctx.strokeStyle=p.c;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(p.x-2.4,y+1);ctx.lineTo(p.x-4,y-4-j*.3);ctx.moveTo(p.x+2.4,y+1);ctx.lineTo(p.x+4,y-4-j*.3);ctx.stroke()}}
  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.2;ctx.beginPath();for(let x=0;x<=W;x+=10)ctx.lineTo(x,56+Math.sin(x/W*Math.PI*3)*3);ctx.stroke();
  for(let i=0,x=6;x<W;x+=18,i++){const y=56+Math.sin(x/W*Math.PI*3)*3,sw=Math.sin(t*2+i)*1.5;ctx.fillStyle=FLAGS[i%FLAGS.length];ctx.beginPath();ctx.moveTo(x-6,y);ctx.lineTo(x+6,y);ctx.lineTo(x+sw,y+12);ctx.closePath();ctx.fill()}
- for(const [fx,a] of [[14,T.light],[W-14,T.light*.88]]){const fl=a*(1+cheer*.6);const lg=ctx.createRadialGradient(fx,0,6,fx,0,320);lg.addColorStop(0,`rgba(255,240,190,${fl})`);lg.addColorStop(1,'rgba(255,240,190,0)');ctx.fillStyle=lg;ctx.fillRect(0,0,W,H);
+ for(const [fx,a] of [[14,T.light],[W-14,T.light*.88]]){if(cheer>0){ctx.globalAlpha=Math.min(1,a*cheer*.6);ctx.drawImage(FLOOD,fx-320,-320,640,640);ctx.globalAlpha=1}
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5+.2*Math.sin(t*3+fx);ctx.fillStyle='#fff8dc';ctx.beginPath();ctx.arc(fx,2,6,0,6.28);ctx.fill();ctx.restore()}
  if(T.fx==='rain'||T.fx==='storm'){ctx.strokeStyle='rgba(200,220,255,.35)';ctx.lineWidth=1.2;ctx.beginPath();for(const f of FX.snow){const y=(f.y+t*420*f.s/2)%H,x=(f.x+t*60)%W;ctx.moveTo(x,y);ctx.lineTo(x-4,y+12)}ctx.stroke();
   if(T.fx==='storm'){const fl=Math.max(0,Math.sin(t*0.9)*Math.sin(t*7.3)-.85)*3;if(fl>0){ctx.fillStyle=`rgba(255,255,255,${fl*.35})`;ctx.fillRect(0,0,W,H)}}}
@@ -871,7 +874,7 @@ function draw(t){const won0=S.status==='win'&&winFx,z=zoom();ctx.save();if(shake
   ctx.strokeStyle='#ffd27a';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.stroke();ctx.setLineDash([])}
  const won=S.status==='win'&&winFx;if(won)drawRays(S.cup,t);if(won&&winFx.rainbow&&winFx.t>IMP){const a=Math.min(1,(winFx.t-IMP)*1.5);ctx.save();ctx.globalAlpha=.55*a;['#ff4d4d','#ffb84d','#fff04d','#5be37d','#4dc3ff','#a46bff'].forEach((c,k)=>{ctx.strokeStyle=c;ctx.lineWidth=10;ctx.beginPath();ctx.arc(S.cup.x,S.cup.y+30,190-k*10,Math.PI,0);ctx.stroke()});ctx.restore()}
  drawCupBack(S.cup);
- for(const s of S.stars)if(!s.got){const bob=Math.sin(t*3+s.x)*3,sx=s.cx??s.x,sy=s.y+bob,pul=1+.06*Math.sin(t*5+s.x);ctx.save();ctx.globalCompositeOperation='lighter';const gg=ctx.createRadialGradient(sx,sy,2,sx,sy,30);gg.addColorStop(0,'rgba(255,215,90,.5)');gg.addColorStop(1,'rgba(255,215,90,0)');ctx.fillStyle=gg;ctx.beginPath();ctx.arc(sx,sy,30,0,6.28);ctx.fill();ctx.restore();
+ for(const s of S.stars)if(!s.got){const bob=Math.sin(t*3+s.x)*3,sx=s.cx??s.x,sy=s.y+bob,pul=1+.06*Math.sin(t*5+s.x);ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(SGLOW,sx-30,sy-30,60,60);ctx.restore();
   ctx.save();ctx.translate(sx,sy);ctx.rotate(Math.sin(t*1.6+s.x)*.18);ctx.scale(pul,pul);const sgd=ctx.createLinearGradient(0,-15,0,15);sgd.addColorStop(0,'#fff3b0');sgd.addColorStop(.5,'#ffc83d');sgd.addColorStop(1,'#e08a00');starPath(0,0,15);ctx.fillStyle=sgd;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle='#a86a00';ctx.stroke();ctx.save();starPath(0,0,15);ctx.clip();const gx=((t*50+s.x*3)%90)-45;ctx.fillStyle='rgba(255,255,255,.6)';ctx.transform(1,0,-.5,1,0,0);ctx.fillRect(gx,-16,6,32);ctx.restore();ctx.restore();
   if(Math.sin(t*2.3+s.y)>.96){ctx.save();ctx.globalAlpha=.9;ctx.translate(sx+9,sy-9);ctx.fillStyle='#fff';ctx.beginPath();for(let j=0;j<8;j++){const rr=j%2?1:5,an=j*Math.PI/4;ctx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}ctx.fill();ctx.restore()}}
  for(const u of S.bubbles)if(!u.used)drawBubble(u.x,u.y+Math.sin(t*2+u.x)*3,24);
